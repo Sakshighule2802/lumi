@@ -16,8 +16,8 @@ public interface TransactionRepository extends JpaRepository<TransactionEntity, 
         WHERE t.userId = :userId AND t.deletedAt IS NULL
           AND (:type IS NULL OR t.type = :type)
           AND (:categoryId IS NULL OR t.categoryId = :categoryId)
-          AND (:startDate IS NULL OR t.transactionDate >= :startDate)
-          AND (:endDate IS NULL OR t.transactionDate <= :endDate)
+          AND (CAST(:startDate AS date) IS NULL OR t.transactionDate >= :startDate)
+          AND (CAST(:endDate AS date) IS NULL OR t.transactionDate <= :endDate)
         ORDER BY t.transactionDate DESC, t.createdAt DESC
     """)
     Page<TransactionEntity> searchActive(
@@ -41,6 +41,7 @@ public interface TransactionRepository extends JpaRepository<TransactionEntity, 
         @Param("startDate") LocalDate startDate,
         @Param("endDate") LocalDate endDate
     );
+
     @Query("""
         SELECT COALESCE(SUM(t.amount), 0) FROM TransactionEntity t
         WHERE t.userId = :userId AND t.deletedAt IS NULL
@@ -51,6 +52,17 @@ public interface TransactionRepository extends JpaRepository<TransactionEntity, 
     BigDecimal sumActiveExpensesByCategoryAndDateRange(
         @Param("userId") UUID userId,
         @Param("categoryId") UUID categoryId,
+        @Param("startDate") LocalDate startDate,
+        @Param("endDate") LocalDate endDate
+    );
+
+    @Query("""
+        SELECT COUNT(t) FROM TransactionEntity t
+        WHERE t.userId = :userId AND t.deletedAt IS NULL
+          AND t.transactionDate BETWEEN :startDate AND :endDate
+    """)
+    long countActiveByDateRange(
+        @Param("userId") UUID userId,
         @Param("startDate") LocalDate startDate,
         @Param("endDate") LocalDate endDate
     );
