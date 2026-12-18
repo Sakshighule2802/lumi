@@ -248,11 +248,11 @@ export class TransactionsComponent implements OnInit {
   private readonly toast = inject(RewardFeedbackService);
 
   readonly todayIso = getLocalTodayIso(this.auth.currentUser()?.timezone);
-
   readonly filterMonth = signal(this.todayIso.slice(0, 7));
   readonly filterType = signal<TransactionType | ''>('');
-  readonly selectedFormType = signal<TransactionType>('EXPENSE');
   readonly filterCategory = signal('');
+  readonly selectedFormType = signal('EXPENSE');
+
   readonly page = signal(0);
   readonly totalPages = signal(0);
 
@@ -275,9 +275,17 @@ export class TransactionsComponent implements OnInit {
 
   readonly filteredFormCategories = computed(() =>
     this.categories().filter(
-      (c) => c.transactionType === this.form.controls.type.value
+      (c) => c.transactionType === this.selectedFormType()
     )
   );
+
+  readonly filteredHistoryCategories = computed(() => {
+    const t = this.filterType();
+
+    return t
+      ? this.categories().filter((c) => c.transactionType === t)
+      : this.categories();
+  });
 
   ngOnInit(): void {
     this.txService.getCategories().subscribe((cats) => {
@@ -288,25 +296,26 @@ export class TransactionsComponent implements OnInit {
     this.reload();
   }
 
-  setType(type: TransactionType): void {
-    this.form.controls.type.setValue(type);
+  setType(t: TransactionType): void {
+    this.selectedFormType.set(t);
+    this.form.controls.type.setValue(t);
     this.pickDefaultCategory();
   }
 
   private pickDefaultCategory(): void {
-    const firstCategory = this.filteredFormCategories()[0];
+    const first = this.filteredFormCategories()[0];
 
-    if (firstCategory) {
-      this.form.controls.categoryId.setValue(firstCategory.id);
+    if (first) {
+      this.form.controls.categoryId.setValue(first.id);
     }
   }
 
   reload(): void {
     this.loading.set(true);
 
-    this.txService.getSummary(this.filterMonth()).subscribe((summary) => {
-      this.summary.set(summary);
-    });
+    this.txService
+      .getSummary(this.filterMonth())
+      .subscribe((s) => this.summary.set(s));
 
     this.txService.getTransactions({
       month: this.filterMonth(),
@@ -315,9 +324,9 @@ export class TransactionsComponent implements OnInit {
       page: this.page(),
       size: 15
     }).subscribe({
-      next: (response) => {
-        this.transactions.set(response.items);
-        this.totalPages.set(response.totalPages);
+      next: (res) => {
+        this.transactions.set(res.items);
+        this.totalPages.set(res.totalPages);
         this.loading.set(false);
       },
       error: () => {
@@ -327,32 +336,37 @@ export class TransactionsComponent implements OnInit {
     });
   }
 
-  onMonthChange(event: Event): void {
-    this.filterMonth.set((event.target as HTMLInputElement).value);
+  onMonthChange(e: Event): void {
+    this.filterMonth.set((e.target as HTMLInputElement).value);
     this.page.set(0);
     this.reload();
   }
 
-  onTypeChange(event: Event): void {
-    this.filterType.set(
-      (event.target as HTMLSelectElement).value as TransactionType | ''
+  onTypeChange(e: Event): void {
+    const nextType = (e.target as HTMLSelectElement).value as TransactionType | '';
+
+    this.filterType.set(nextType);
+
+    const curCat = this.categories().find(
+      (c) => c.id === this.filterCategory()
     );
 
-    this.page.set(0);
-    this.reload();
-  }
-
-  onCategoryChange(event: Event): void {
-    this.filterCategory.set(
-      (event.target as HTMLSelectElement).value
-    );
+    if (nextType && curCat && curCat.transactionType !== nextType) {
+      this.filterCategory.set('');
+    }
 
     this.page.set(0);
     this.reload();
   }
 
-  goPage(page: number): void {
-    this.page.set(page);
+  onCategoryChange(e: Event): void {
+    this.filterCategory.set((e.target as HTMLSelectElement).value);
+    this.page.set(0);
+    this.reload();
+  }
+
+  goPage(p: number): void {
+    this.page.set(p);
     this.reload();
   }
 
@@ -364,14 +378,14 @@ export class TransactionsComponent implements OnInit {
     this.saving.set(true);
     this.errorMsg.set(null);
 
-    const value = this.form.getRawValue();
+    const val = this.form.getRawValue();
     const isEdit = !!this.editingId();
 
-    const request$ = isEdit
-      ? this.txService.update(this.editingId()!, value)
-      : this.txService.create(value);
+    const req$ = isEdit
+      ? this.txService.update(this.editingId()!, val)
+      : this.txService.create(val);
 
-    request$.subscribe({
+    req$.subscribe({
       next: () => {
         this.saving.set(false);
 
@@ -383,26 +397,26 @@ export class TransactionsComponent implements OnInit {
         this.cancelEdit();
         this.reload();
       },
-      error: (error: HttpErrorResponse) => {
+      error: (err: HttpErrorResponse) => {
         this.saving.set(false);
 
         this.errorMsg.set(
-          (error.error as ApiErrorResponse)?.message ??
-          'Could not save entry.'
+          (err.error as ApiErrorResponse)?.message ?? 'Could not save entry.'
         );
       }
     });
   }
 
-  startEdit(transaction: TransactionDto): void {
-    this.editingId.set(transaction.id);
+  startEdit(tx: TransactionDto): void {
+    this.editingId.set(tx.id);
+    this.selectedFormType.set(tx.type);
 
     this.form.patchValue({
-      type: transaction.type,
-      amount: transaction.amount,
-      categoryId: transaction.categoryId,
-      transactionDate: transaction.transactionDate,
-      description: transaction.description ?? ''
+      type: tx.type,
+      amount: tx.amount,
+      categoryId: tx.categoryId,
+      transactionDate: tx.transactionDate,
+      description: tx.description ?? ''
     });
   }
 

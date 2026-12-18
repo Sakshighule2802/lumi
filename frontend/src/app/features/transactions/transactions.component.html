@@ -11,23 +11,17 @@
 <div class="summary-grid">
   <lumi-glass-card variant="mint">
     <span class="kpi-label">Monthly Income ({{ filterMonth() }})</span>
-    <div class="kpi-val income">
-      ₹{{ summary()?.totalIncome ?? 0 | number:'1.2-2' }}
-    </div>
+    <div class="kpi-val income">₹{{ summary()?.totalIncome ?? 0 | number:'1.2-2' }}</div>
   </lumi-glass-card>
 
   <lumi-glass-card variant="cream">
     <span class="kpi-label">Monthly Expenses ({{ filterMonth() }})</span>
-    <div class="kpi-val expense">
-      ₹{{ summary()?.totalExpense ?? 0 | number:'1.2-2' }}
-    </div>
+    <div class="kpi-val expense">₹{{ summary()?.totalExpense ?? 0 | number:'1.2-2' }}</div>
   </lumi-glass-card>
 
   <lumi-glass-card variant="lavender">
     <span class="kpi-label">Net Cash Flow</span>
-    <div class="kpi-val">
-      ₹{{ summary()?.netCashFlow ?? 0 | number:'1.2-2' }}
-    </div>
+    <div class="kpi-val">₹{{ summary()?.netCashFlow ?? 0 | number:'1.2-2' }}</div>
   </lumi-glass-card>
 </div>
 
@@ -44,7 +38,7 @@
       <div class="type-toggle">
         <button
           type="button"
-          [class.active]="form.controls.type.value === 'EXPENSE'"
+          [class.active]="selectedFormType() === 'EXPENSE'"
           (click)="setType('EXPENSE')"
         >
           Expense
@@ -52,7 +46,7 @@
 
         <button
           type="button"
-          [class.active]="form.controls.type.value === 'INCOME'"
+          [class.active]="selectedFormType() === 'INCOME'"
           (click)="setType('INCOME')"
         >
           Income
@@ -107,11 +101,7 @@
           class="lumi-btn lumi-btn-primary"
           [disabled]="saving()"
         >
-          {{
-            saving()
-              ? 'Saving...'
-              : (editingId() ? 'Update Entry' : 'Add Entry')
-          }}
+          {{ saving() ? 'Saving...' : (editingId() ? 'Update Entry' : 'Add Entry') }}
         </button>
 
         @if (editingId()) {
@@ -155,7 +145,7 @@
           aria-label="Filter by category"
         >
           <option value="">All Categories</option>
-          @for (c of categories(); track c.id) {
+          @for (c of filteredHistoryCategories(); track c.id) {
             <option [value]="c.id">{{ c.name }}</option>
           }
         </select>
