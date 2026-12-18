@@ -1,82 +1,312 @@
 <div class="page-head">
-  <h1>Budgets & Savings Goals</h1>
-  <p>Set monthly category limits and grow your INR savings jars safely.</p>
+  <span class="lumi-pill lumi-pill-mint">Budgets & Savings</span>
+
+  <h1>Spending Guardrails & Savings Jars</h1>
+
+  <p>
+    Set category limits with live fill bars and grow your INR savings
+    plants step by step.
+  </p>
 </div>
 
-@if (err()) { <div class="lumi-alert-error" role="alert">{{ err() }}</div> }
+@if (err()) {
+  <div class="lumi-alert-error" role="alert">
+    {{ err() }}
+  </div>
+}
 
 <div class="two-col">
-  <lumi-glass-card>
+
+  <!-- CATEGORY BUDGETS -->
+  <lumi-glass-card variant="lavender">
+
     <h2>Category Budgets</h2>
-    <form [formGroup]="budgetForm" (ngSubmit)="addBudget()" class="mini-form">
+
+    <form
+      [formGroup]="budgetForm"
+      (ngSubmit)="addBudget()"
+      class="mini-form"
+    >
+
       <div class="lumi-field">
         <label for="b-cat">Expense Category</label>
+
         <select id="b-cat" formControlName="categoryId">
-          @for (c of expenseCategories(); track c.id) { <option [value]="c.id">{{ c.name }}</option> }
+          @for (c of expenseCategories(); track c.id) {
+            <option [value]="c.id">{{ c.name }}</option>
+          }
         </select>
       </div>
+
       <div class="row-two">
-        <div class="lumi-field"><label for="b-start">Start</label><input id="b-start" type="date" formControlName="periodStart" /></div>
-        <div class="lumi-field"><label for="b-end">End</label><input id="b-end" type="date" formControlName="periodEnd" /></div>
+
+        <div class="lumi-field">
+          <label for="b-start">Start</label>
+          <input
+            id="b-start"
+            type="date"
+            formControlName="periodStart"
+          />
+        </div>
+
+        <div class="lumi-field">
+          <label for="b-end">End</label>
+          <input
+            id="b-end"
+            type="date"
+            formControlName="periodEnd"
+          />
+        </div>
+
       </div>
-      <div class="lumi-field"><label for="b-lim">Limit (INR ₹)</label><input id="b-lim" type="number" step="0.01" min="0.01" formControlName="limitAmount" /></div>
-      <button type="submit" class="lumi-btn lumi-btn-primary">Create Budget</button>
+
+      <div class="lumi-field">
+        <label for="b-lim">Limit (INR ₹)</label>
+
+        <input
+          id="b-lim"
+          type="number"
+          step="0.01"
+          min="0.01"
+          formControlName="limitAmount"
+        />
+      </div>
+
+      <button type="submit" class="lumi-btn lumi-btn-primary">
+        Create Budget
+      </button>
+
     </form>
 
-    @if (loading()) { <lumi-loader label="Loading budgets..." /> }
-    @else if (budgets().length === 0) { <lumi-empty-state icon="📊" title="No active budgets" description="Create a category budget above to track spending limits." /> }
-    @else {
+    @if (loading()) {
+      <lumi-loader label="Loading budgets..." />
+    } @else if (budgets().length === 0) {
+      <lumi-empty-state
+        title="No active budgets"
+        description="Create a category budget above to track spending limits."
+      />
+    } @else {
+
       <div class="stack">
+
         @for (b of budgets(); track b.id) {
+
           <div class="item-card" [class.over]="b.overspent">
+
             <div class="item-top">
               <strong>{{ b.categoryName }}</strong>
-              <button type="button" class="del-btn" (click)="archiveBudget(b.id)">Remove</button>
+
+              <button
+                type="button"
+                class="del-btn"
+                (click)="archiveBudget(b.id)"
+              >
+                Remove
+              </button>
             </div>
-            <div class="muted">{{ b.periodStart }} to {{ b.periodEnd }}</div>
+
+            <div class="muted">
+              {{ b.periodStart }} to {{ b.periodEnd }}
+            </div>
+
+            <lumi-progress-bar
+              [percent]="budgetPercent(b)"
+              [overspent]="b.overspent"
+              tone="mint"
+            />
+
             <div class="nums">
-              <span>Spent: ₹{{ b.spentAmount | number:'1.2-2' }} / ₹{{ b.limitAmount | number:'1.2-2' }}</span>
-              <strong [class.neg]="b.overspent">Remaining: ₹{{ b.remainingAmount | number:'1.2-2' }}</strong>
+              <span>
+                Spent: ₹{{ b.spentAmount | number:'1.2-2' }}
+                / ₹{{ b.limitAmount | number:'1.2-2' }}
+              </span>
+
+              <strong [class.neg]="b.overspent">
+                Remaining: ₹{{ b.remainingAmount | number:'1.2-2' }}
+              </strong>
             </div>
+
           </div>
+
         }
+
       </div>
+
     }
+
   </lumi-glass-card>
 
-  <lumi-glass-card>
+
+  <!-- SAVINGS GOALS -->
+  <lumi-glass-card variant="mint">
+
     <h2>Savings Goals</h2>
-    <form [formGroup]="goalForm" (ngSubmit)="addGoal()" class="mini-form">
-      <div class="lumi-field"><label for="g-title">Goal Title</label><input id="g-title" type="text" formControlName="title" placeholder="e.g. Emergency Fund" /></div>
-      <div class="row-two">
-        <div class="lumi-field"><label for="g-target">Target (INR ₹)</label><input id="g-target" type="number" step="0.01" min="0.01" formControlName="targetAmount" /></div>
-        <div class="lumi-field"><label for="g-date">Target Date (opt.)</label><input id="g-date" type="date" formControlName="targetDate" /></div>
+
+    <form
+      [formGroup]="goalForm"
+      (ngSubmit)="addGoal()"
+      class="mini-form"
+    >
+
+      <div class="lumi-field">
+        <label for="g-title">Goal Title</label>
+
+        <input
+          id="g-title"
+          type="text"
+          formControlName="title"
+          placeholder="e.g. Emergency Fund"
+        />
       </div>
-      <button type="submit" class="lumi-btn lumi-btn-primary">Create Goal</button>
+
+      <div class="row-two">
+
+        <div class="lumi-field">
+          <label for="g-target">Target (INR ₹)</label>
+
+          <input
+            id="g-target"
+            type="number"
+            step="0.01"
+            min="0.01"
+            formControlName="targetAmount"
+          />
+        </div>
+
+        <div class="lumi-field">
+          <label for="g-date">Target Date (opt.)</label>
+
+          <input
+            id="g-date"
+            type="date"
+            formControlName="targetDate"
+          />
+        </div>
+
+      </div>
+
+      <button type="submit" class="lumi-btn lumi-btn-primary">
+        Create Goal
+      </button>
+
     </form>
 
-    @if (goals().length === 0 && !loading()) { <lumi-empty-state icon="🪴" title="No savings goals yet" description="Start a savings goal and add contributions step by step." /> }
-    @else {
+    @if (goals().length === 0 && !loading()) {
+
+      <lumi-empty-state
+        title="No savings goals yet"
+        description="Start a savings goal and water it with INR contributions."
+      />
+
+    } @else {
+
       <div class="stack">
+
         @for (g of goals(); track g.id) {
+
           <div class="item-card">
-            <div class="item-top">
-              <strong>{{ g.title }}</strong>
-              <span class="badge">{{ g.status }}</span>
-            </div>
-            <div class="nums">
-              <span>Saved: ₹{{ g.savedAmount | number:'1.2-2' }} / ₹{{ g.targetAmount | number:'1.2-2' }}</span>
-              <span>Left: ₹{{ g.remainingAmount | number:'1.2-2' }}</span>
-            </div>
-            @if (g.status === 'ACTIVE') {
-              <div class="contrib-row">
-                <input type="number" step="0.01" min="0.01" #amtInput placeholder="Add ₹ amount" />
-                <button type="button" class="lumi-btn lumi-btn-secondary" (click)="contribute(g.id, amtInput)">+ Add</button>
+
+            <div class="goal-row">
+
+              <lumi-garden-plant
+                [percent]="goalPercent(g)"
+              />
+
+              <div class="goal-body">
+
+                <div class="item-top">
+
+                  <strong>{{ g.title }}</strong>
+
+                  <span
+                    class="lumi-pill"
+                    [class.lumi-pill-mint]="g.status === 'COMPLETED'"
+                  >
+                    {{ g.status }}
+                  </span>
+
+                </div>
+
+                <div class="nums">
+                  <span>
+                    Saved: ₹{{ g.savedAmount | number:'1.2-2' }}
+                    / ₹{{ g.targetAmount | number:'1.2-2' }}
+                  </span>
+
+                  <span>
+                    Left: ₹{{ g.remainingAmount | number:'1.2-2' }}
+                  </span>
+                </div>
+
+                <lumi-progress-bar
+                  [percent]="goalPercent(g)"
+                  tone="mint"
+                />
+
               </div>
+
+            </div>
+
+            @if (g.status === 'ACTIVE') {
+
+              <div class="quick-chips">
+
+                <button
+                  type="button"
+                  class="chip"
+                  (click)="contributeAmount(g.id, 100)"
+                >
+                  +₹100
+                </button>
+
+                <button
+                  type="button"
+                  class="chip"
+                  (click)="contributeAmount(g.id, 500)"
+                >
+                  +₹500
+                </button>
+
+                <button
+                  type="button"
+                  class="chip"
+                  (click)="contributeAmount(g.id, 1000)"
+                >
+                  +₹1,000
+                </button>
+
+              </div>
+
+              <div class="contrib-row">
+
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  #amtInput
+                  placeholder="Custom ₹ amount"
+                />
+
+                <button
+                  type="button"
+                  class="lumi-btn lumi-btn-secondary"
+                  (click)="contribute(g.id, amtInput)"
+                >
+                  Add
+                </button>
+
+              </div>
+
             }
+
           </div>
+
         }
+
       </div>
+
     }
+
   </lumi-glass-card>
+
 </div>
