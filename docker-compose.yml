@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: lumi-postgres
+    environment:
+      POSTGRES_DB: lumi_db
+      POSTGRES_USER: lumi_user
+      POSTGRES_PASSWORD: lumi_dev_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - lumi_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lumi_user -d lumi_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+    container_name: lumi-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/lumi_db
+      DB_USERNAME: lumi_user
+      DB_PASSWORD: lumi_dev_pass
+      CORS_ALLOWED_ORIGINS: http://localhost:4200
+    ports:
+      - "8080:8080"
+
+volumes:
+  lumi_pgdata:

@@ -1,5 +1,7 @@
 # LUMI — Personal Finance, Habit & Gamified Growth Platform
 
+[![LUMI CI](https://github.com)](https://github.com)
+
 **Your money. Your growth. Your little universe.**
 
 LUMI is a full-stack personal finance and habit-building web application set inside a calm, pastel fantasy world. Users track Indian Rupee (`INR ₹`) income, expenses, budgets, and savings goals alongside daily/weekday habit streaks, quests, achievements, and an interactive fantasy companion (**Panda**, **Puppy**, **Kitty**, or **Teddy**) with wearable cosmetics.
@@ -85,3 +87,15 @@ npm start
 - **Manual End-to-End QA Checklist:** See [`docs/testing/manual-qa-checklist.md`](docs/testing/manual-qa-checklist.md)
 - **Run Backend Integration Tests:** `cd backend && mvn clean verify`
 - **Run Frontend Production Build:** `cd frontend && npx ng build`
+### Quick Start with Docker Compose (PostgreSQL + Backend)
+```powershell
+docker compose up -d --build
+```
+
+### Manual PostgreSQL Setup (If Not Using Docker)
+```sql
+CREATE DATABASE lumi_db;
+CREATE USER lumi_user WITH PASSWORD 'lumi_dev_pass';
+GRANT ALL PRIVILEGES ON DATABASE lumi_db TO lumi_user;
+```
+- **Application Support & Operations Runbook:** See [docs/support-runbook.md](docs/support-runbook.md)

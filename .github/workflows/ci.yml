@@ -1,0 +1,54 @@
+name: LUMI CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: lumi_db
+          POSTGRES_USER: lumi_user
+          POSTGRES_PASSWORD: lumi_dev_pass
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Run Backend Integration Tests
+        working-directory: backend
+        env:
+          DB_URL: jdbc:postgresql://localhost:5432/lumi_db
+          DB_USERNAME: lumi_user
+          DB_PASSWORD: lumi_dev_pass
+        run: mvn -B test
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install & Build Angular
+        working-directory: frontend
+        run: |
+          npm ci
+          npx ng build
