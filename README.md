@@ -1,6 +1,6 @@
 # LUMI — Personal Finance, Habit & Gamified Growth Platform
 
-[![LUMI CI](https://github.com)](https://github.com)
+[![LUMI CI](https://github.comSakshighule2802/lumi/actions/workflows/ci.yml/badge.svg)](https://github.comSakshighule2802/lumi/actions/workflows/ci.yml)
 
 **Your money. Your growth. Your little universe.**
 
