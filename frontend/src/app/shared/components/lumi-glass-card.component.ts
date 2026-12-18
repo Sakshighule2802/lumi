@@ -24,7 +24,7 @@ export type LumiCardVariant = 'default' | 'lavender' | 'mint' | 'sky' | 'butter'
       -webkit-backdrop-filter: blur(12px);
       transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
-    .padded { padding: 1.45rem; }
+    .padded { padding: 1.15rem 1.25rem; }
     .interactive:hover {
       transform: translateY(-2px);
       box-shadow: var(--lumi-shadow-lg), inset 0 1px 0 var(--lumi-border-highlight);
