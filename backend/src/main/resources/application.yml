@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: lumi-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/lumi_db}
+    username: ${DB_USERNAME:lumi_user}
+    password: ${DB_PASSWORD:lumi_dev_pass}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+
+server:
+  port: 8080
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
