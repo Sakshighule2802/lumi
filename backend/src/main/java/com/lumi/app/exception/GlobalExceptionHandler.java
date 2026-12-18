@@ -15,37 +15,30 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(ApiException.class)
+    public ResponseEntity<ApiErrorResponse> handleApiException(ApiException ex, HttpServletRequest req) {
+        return ResponseEntity.status(ex.getStatus()).body(new ApiErrorResponse(
+            Instant.now(), ex.getStatus().value(), ex.getErrorCode(), ex.getMessage(), Map.of(), req.getRequestURI()
+        ));
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ApiErrorResponse> handleValidation(
-            MethodArgumentNotValidException ex,
-            HttpServletRequest request) {
+    public ResponseEntity<ApiErrorResponse> handleValidation(MethodArgumentNotValidException ex, HttpServletRequest req) {
         Map<String, String> fieldErrors = new LinkedHashMap<>();
         for (FieldError error : ex.getBindingResult().getFieldErrors()) {
             fieldErrors.putIfAbsent(error.getField(), error.getDefaultMessage());
         }
-        ApiErrorResponse body = new ApiErrorResponse(
-            Instant.now(),
-            HttpStatus.BAD_REQUEST.value(),
-            "VALIDATION_FAILED",
-            "One or more request fields are invalid.",
-            fieldErrors,
-            request.getRequestURI()
-        );
-        return ResponseEntity.badRequest().body(body);
+        return ResponseEntity.badRequest().body(new ApiErrorResponse(
+            Instant.now(), HttpStatus.BAD_REQUEST.value(), "VALIDATION_FAILED",
+            "One or more request fields are invalid.", fieldErrors, req.getRequestURI()
+        ));
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ApiErrorResponse> handleUnexpected(
-            Exception ex,
-            HttpServletRequest request) {
-        ApiErrorResponse body = new ApiErrorResponse(
-            Instant.now(),
-            HttpStatus.INTERNAL_SERVER_ERROR.value(),
-            "INTERNAL_ERROR",
-            "An unexpected error occurred.",
-            Map.of(),
-            request.getRequestURI()
-        );
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
+    public ResponseEntity<ApiErrorResponse> handleUnexpected(Exception ex, HttpServletRequest req) {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ApiErrorResponse(
+            Instant.now(), HttpStatus.INTERNAL_SERVER_ERROR.value(), "INTERNAL_ERROR",
+            "An unexpected error occurred.", Map.of(), req.getRequestURI()
+        ));
     }
 }

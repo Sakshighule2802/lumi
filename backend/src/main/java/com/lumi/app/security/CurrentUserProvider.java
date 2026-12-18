@@ -13,15 +13,9 @@ public class CurrentUserProvider {
 
     public AuthenticatedUser getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-
         if (auth == null || !(auth.getPrincipal() instanceof AuthenticatedUser user)) {
-            throw new ApiException(
-                HttpStatus.UNAUTHORIZED,
-                "UNAUTHORIZED",
-                "Authentication is required."
-            );
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Authentication is required.");
         }
-
         return user;
     }
 

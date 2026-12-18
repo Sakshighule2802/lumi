@@ -26,8 +26,9 @@ class HealthControllerTest {
     }
 
     @Test
-    void unauthenticatedProtectedEndpointIsDenied() throws Exception {
+    void unauthenticatedProtectedEndpointReturns401() throws Exception {
         mockMvc.perform(get("/api/v1/users/me"))
-            .andExpect(status().isForbidden());
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.errorCode").value("UNAUTHORIZED"));
     }
 }
