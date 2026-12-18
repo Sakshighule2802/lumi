@@ -7,6 +7,7 @@ import { RegisterComponent } from './features/auth/register.component';
 import { OnboardingComponent } from './features/onboarding/onboarding.component';
 import { DashboardHomeComponent } from './features/dashboard/dashboard-home.component';
 import { TransactionsComponent } from './features/transactions/transactions.component';
+import { BudgetsSavingsComponent } from './features/budgets-savings/budgets-savings.component';
 import { CompanionProfileComponent } from './features/companion/companion-profile.component';
 import { NotFoundComponent } from './features/not-found/not-found.component';
 
@@ -22,6 +23,7 @@ export const routes: Routes = [
     children: [
       { path: 'dashboard', component: DashboardHomeComponent },
       { path: 'transactions', component: TransactionsComponent },
+      { path: 'budgets-savings', component: BudgetsSavingsComponent },
       { path: 'companion', component: CompanionProfileComponent }
     ]
   },

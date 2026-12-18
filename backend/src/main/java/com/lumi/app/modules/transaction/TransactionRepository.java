@@ -41,4 +41,17 @@ public interface TransactionRepository extends JpaRepository<TransactionEntity, 
         @Param("startDate") LocalDate startDate,
         @Param("endDate") LocalDate endDate
     );
+    @Query("""
+        SELECT COALESCE(SUM(t.amount), 0) FROM TransactionEntity t
+        WHERE t.userId = :userId AND t.deletedAt IS NULL
+          AND t.type = com.lumi.app.modules.category.TransactionType.EXPENSE
+          AND t.categoryId = :categoryId
+          AND t.transactionDate BETWEEN :startDate AND :endDate
+    """)
+    BigDecimal sumActiveExpensesByCategoryAndDateRange(
+        @Param("userId") UUID userId,
+        @Param("categoryId") UUID categoryId,
+        @Param("startDate") LocalDate startDate,
+        @Param("endDate") LocalDate endDate
+    );
 }
