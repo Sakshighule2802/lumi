@@ -2,25 +2,82 @@
 
 **Your money. Your growth. Your little universe.**
 
-## Architecture Overview
-- **Frontend:** Angular 22 standalone application (`frontend/`) with pastel lavender/sky/mint/butter glassmorphic design system, in-memory JWT access tokens, and `HttpOnly` refresh cookie handling.
-- **Backend:** Java 17 + Spring Boot 3.4 REST API (`backend/`) with modular domain packages (`auth`, `user`, `companion`, `category`, `transaction`, `budget`, `savings`, `habit`, `quest`, `reward`, `achievement`, `cosmetic`, `report`).
-- **Database:** PostgreSQL (`lumi_db`) with Flyway versioned migrations (`V1__init_schema.sql`, `V2__seed_categories.sql`, `V3__seed_quests_achievements_cosmetics.sql`).
+LUMI is a full-stack personal finance and habit-building web application set inside a calm, pastel fantasy world. Users track Indian Rupee (`INR ₹`) income, expenses, budgets, and savings goals alongside daily/weekday habit streaks, quests, achievements, and an interactive fantasy companion (**Panda**, **Puppy**, **Kitty**, or **Teddy**) with wearable cosmetics.
+
+---
+
+## Key Features
+
+### 1. Money Garden (Personal Finance in `INR ₹`)
+- **Cash Flow & Ledger (`/transactions`):** Create, filter, edit, and soft-delete manual income and expense entries with `BigDecimal` / `NUMERIC(14,2)` precision, timezone-safe local date handling, pagination, and a live SVG category spending breakdown donut chart.
+- **Budgets & Savings Jars (`/budgets-savings`):** Category spending limits with overlap prevention, live fill bars, un-clamped overspend alerts, and immutable ledger-backed savings goals with 4-stage botanical growth plants, Pause/Resume controls, and overfunding protection.
+
+### 2. Growth Garden (Habits & Quests)
+- **Habits & Streaks (`/growth`):** Daily and custom weekday (`Mon`–`Sun`) habits with timezone-aware streak calculation, duplicate same-day completion prevention, and habit archiving.
+- **Quest Board (`/growth`):** Daily, weekly, and personal quests with backend-owned XP and coin rewards granted atomically through an append-only idempotent reward ledger.
+
+### 3. Adventure World & Companion Sanctuary
+- **Interactive Companion (`/adventure`, `/companion`, `/dashboard`):** Choose **Panda**, **Puppy**, **Kitty**, or **Teddy** during onboarding and switch anytime without losing XP, coins, or history. Supports 6 reaction states (`IDLE`, `PETTING`, `HAPPY`, `CELEBRATE`, `SLEEPY`, `SURPRISED`), tap-to-pet hearts, speech bubbles, and wearable `HAT`, `ACCESSORY`, `OUTFIT`, and `BACKGROUND` slots.
+
+---
+
+## Technology Stack
+
+| Layer | Technology |
+| :--- | :--- |
+| **Frontend** | Angular 22 (Standalone Components, Zoneless Change Detection, Signals), TypeScript, SCSS |
+| **Backend** | Java 17, Spring Boot 3.4.3, Spring Security (Stateless JWT + `HttpOnly` Refresh Cookie), Spring Data JPA |
+| **Database** | PostgreSQL with Flyway Versioned Migrations (`V1`–`V3`) |
+| **API Docs & Tests** | Springdoc OpenAPI / Swagger UI, JUnit 5, Spring Boot Test (`MockMvc`), Angular CLI |
+
+---
+
+## Application Screenshots
+
+| Welcome & Companion Preview | Onboarding Wizard |
+| :---: | :---: |
+| ![Welcome Screen](docs/screenshots/01-welcome.png) | ![Onboarding Screen](docs/screenshots/02-onboarding.png) |
+
+| Unified Dashboard | Money Garden (`INR ₹` & Category Chart) |
+| :---: | :---: |
+| ![Dashboard](docs/screenshots/03-dashboard.png) | ![Money Garden](docs/screenshots/04-money-garden.png) |
+
+| Budgets & Botanical Savings Jars | Growth Garden (Habits & Quests) |
+| :---: | :---: |
+| ![Budgets & Savings](docs/screenshots/05-budgets-savings.png) | ![Growth Garden](docs/screenshots/06-growth-garden.png) |
+
+| Adventure World Dressing Room | Companion & Profile Settings |
+| :---: | :---: |
+| ![Adventure World](docs/screenshots/07-adventure-world.png) | ![Companion & Profile](docs/screenshots/08-companion-profile.png) |
+
+---
 
 ## Local Setup & Running
-1. **Start PostgreSQL** (`lumi_db`, user `lumi_user`, password `lumi_dev_pass`).
-2. **Run Backend API (`http://localhost:8080`):**
-   ```powershell
-   cd backend
-   mvn spring-boot:run
-   ```
-   Swagger UI: `http://localhost:8080/swagger-ui.html`
-3. **Run Frontend App (`http://localhost:4200`):**
-   ```powershell
-   cd frontend
-   npm start
-   ```
 
-## Verification
-- Backend integration suite: `cd backend && mvn clean verify` (13 automated tests covering Auth, Onboarding, Companion, INR Transactions, Budgets, Savings Goals, Habits/Streaks, Quests, Rewards, Cosmetics, and Dashboard Reconciliation).
-- Frontend production build: `cd frontend && npx ng build`.
+### Prerequisites
+- **Java JDK 17+** & **Apache Maven 3.9+**
+- **Node.js 20+ LTS** & **npm**
+- **PostgreSQL** running locally with database `lumi_db` (`user: lumi_user`, `password: lumi_dev_pass`)
+
+### 1. Start the Spring Boot Backend (`http://localhost:8080`)
+```powershell
+cd backend
+mvn spring-boot:run
+```
+- Interactive Swagger UI: `http://localhost:8080/swagger-ui.html`
+
+### 2. Start the Angular Frontend (`http://localhost:4200`)
+```powershell
+cd frontend
+npm install
+npm start
+```
+- Open `http://localhost:4200` in your browser.
+
+---
+
+## Verification & Documentation
+- **Full Technical & Architecture Specification:** See [`docs/LUMI-PROJECT-DOCUMENTATION.md`](docs/LUMI-PROJECT-DOCUMENTATION.md)
+- **Manual End-to-End QA Checklist:** See [`docs/testing/manual-qa-checklist.md`](docs/testing/manual-qa-checklist.md)
+- **Run Backend Integration Tests:** `cd backend && mvn clean verify`
+- **Run Frontend Production Build:** `cd frontend && npx ng build`
