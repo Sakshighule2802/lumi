@@ -3,9 +3,15 @@ import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 
+import { AuthService } from '../../core/services/auth.service';
 import { BudgetSavingsService } from '../../core/services/budget-savings.service';
 import { TransactionService } from '../../core/services/transaction.service';
 import { RewardFeedbackService } from '../../core/services/reward-feedback.service';
+
+import {
+  getLocalMonthStartIso,
+  getLocalTodayIso
+} from '../../core/utils/local-date.util';
 
 import {
   BudgetDto,
@@ -21,11 +27,9 @@ import { LumiGardenPlantComponent } from '../../shared/components/lumi-garden-pl
 import { LumiEmptyStateComponent } from '../../shared/components/lumi-empty-state.component';
 import { LumiLoaderComponent } from '../../shared/components/lumi-loader.component';
 
-
 @Component({
   selector: 'lumi-budgets-savings',
   standalone: true,
-
   imports: [
     CommonModule,
     DecimalPipe,
@@ -36,11 +40,8 @@ import { LumiLoaderComponent } from '../../shared/components/lumi-loader.compone
     LumiEmptyStateComponent,
     LumiLoaderComponent
   ],
-
   templateUrl: './budgets-savings.component.html',
-
   styles: [`
-
     .page-head {
       margin-bottom: 1.25rem;
     }
@@ -82,7 +83,7 @@ import { LumiLoaderComponent } from '../../shared/components/lumi-loader.compone
     .item-card {
       padding: 0.9rem 1rem;
       border-radius: var(--lumi-radius-md);
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.86);
       border: 1px solid var(--lumi-border-subtle);
     }
 
@@ -95,6 +96,24 @@ import { LumiLoaderComponent } from '../../shared/components/lumi-loader.compone
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 0.5rem;
+    }
+
+    .status-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .mini-link {
+      border: none;
+      background: var(--lumi-lavender);
+      color: var(--lumi-periwinkle-dark);
+      border-radius: 6px;
+      padding: 0.2rem 0.5rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .muted {
@@ -164,387 +183,200 @@ import { LumiLoaderComponent } from '../../shared/components/lumi-loader.compone
       border-radius: 8px;
       border: 1px solid var(--lumi-border-subtle);
     }
-
   `]
 })
-
-
 export class BudgetsSavingsComponent implements OnInit {
-
   private readonly fb = inject(FormBuilder);
+  private readonly auth = inject(AuthService);
   private readonly bsService = inject(BudgetSavingsService);
   private readonly txService = inject(TransactionService);
   private readonly toast = inject(RewardFeedbackService);
 
-
-  // ==========================================================
-  // SIGNALS
-  // ==========================================================
+  private readonly tz = this.auth.currentUser()?.timezone;
 
   readonly categories = signal<CategoryDto[]>([]);
   readonly budgets = signal<BudgetDto[]>([]);
   readonly goals = signal<SavingsGoalDto[]>([]);
-
   readonly loading = signal(true);
   readonly err = signal<string | null>(null);
 
   readonly expenseCategories = computed(() =>
-    this.categories().filter(
-      (c) => c.transactionType === 'EXPENSE'
-    )
+    this.categories().filter((c) => c.transactionType === 'EXPENSE')
   );
 
-
-  // ==========================================================
-  // BUDGET FORM
-  // ==========================================================
-
   readonly budgetForm = this.fb.nonNullable.group({
-
-    categoryId: [
-      '',
-      Validators.required
-    ],
-
-    periodStart: [
-      new Date().toISOString().slice(0, 8) + '01',
-      Validators.required
-    ],
-
-    periodEnd: [
-      new Date().toISOString().slice(0, 10),
-      Validators.required
-    ],
-
-    limitAmount: [
-      1000,
-      [
-        Validators.required,
-        Validators.min(0.01)
-      ]
-    ]
-
+    categoryId: ['', Validators.required],
+    periodStart: [getLocalMonthStartIso(this.tz), Validators.required],
+    periodEnd: [getLocalTodayIso(this.tz), Validators.required],
+    limitAmount: [1000, [Validators.required, Validators.min(0.01)]]
   });
-
-
-  // ==========================================================
-  // SAVINGS GOAL FORM
-  // ==========================================================
 
   readonly goalForm = this.fb.nonNullable.group({
-
-    title: [
-      '',
-      [
-        Validators.required,
-        Validators.maxLength(80)
-      ]
-    ],
-
-    targetAmount: [
-      5000,
-      [
-        Validators.required,
-        Validators.min(0.01)
-      ]
-    ],
-
+    title: ['', [Validators.required, Validators.maxLength(80)]],
+    targetAmount: [5000, [Validators.required, Validators.min(0.01)]],
     targetDate: ['']
-
   });
 
-
-  // ==========================================================
-  // INITIALIZATION
-  // ==========================================================
-
   ngOnInit(): void {
+    this.txService.getCategories().subscribe((cats) => {
+      this.categories.set(cats);
 
-    this.txService.getCategories().subscribe({
+      const firstExp = cats.find(
+        (c) => c.transactionType === 'EXPENSE'
+      );
 
-      next: (cats) => {
-
-        this.categories.set(cats);
-
-        const firstExp = cats.find(
-          (c) => c.transactionType === 'EXPENSE'
-        );
-
-        if (firstExp) {
-          this.budgetForm.controls.categoryId.setValue(firstExp.id);
-        }
-
-      },
-
-      error: () => {
-        this.err.set('Failed to load expense categories.');
+      if (firstExp) {
+        this.budgetForm.controls.categoryId.setValue(firstExp.id);
       }
-
     });
 
     this.reload();
-
   }
 
-
-  // ==========================================================
-  // PROGRESS CALCULATIONS
-  // ==========================================================
-
   budgetPercent(b: BudgetDto): number {
-
     return b.limitAmount > 0
       ? Math.round((b.spentAmount / b.limitAmount) * 100)
       : 0;
-
   }
 
-
   goalPercent(g: SavingsGoalDto): number {
-
     return g.targetAmount > 0
       ? Math.round((g.savedAmount / g.targetAmount) * 100)
       : 0;
-
   }
 
-
-  // ==========================================================
-  // RELOAD BUDGETS AND SAVINGS GOALS
-  // ==========================================================
-
   reload(): void {
-
     this.loading.set(true);
 
-    this.bsService.getBudgets().subscribe({
-
-      next: (b) => {
-        this.budgets.set(b);
-      },
-
-      error: () => {
-        this.err.set('Failed to load budgets.');
-      }
-
+    this.bsService.getBudgets().subscribe((b) => {
+      this.budgets.set(b);
     });
 
-
     this.bsService.getGoals().subscribe({
-
       next: (g) => {
         this.goals.set(g);
         this.loading.set(false);
       },
-
       error: () => {
         this.err.set('Failed to load budgets & goals.');
         this.loading.set(false);
       }
-
     });
-
   }
 
-
-  // ==========================================================
-  // CREATE BUDGET
-  // ==========================================================
-
   addBudget(): void {
-
-    if (this.budgetForm.invalid) {
-      return;
-    }
+    if (this.budgetForm.invalid) return;
 
     this.err.set(null);
 
-    this.bsService.createBudget(
-      this.budgetForm.getRawValue()
-    ).subscribe({
-
+    this.bsService.createBudget(this.budgetForm.getRawValue()).subscribe({
       next: () => {
-
         this.toast.show({
           title: 'Category budget created!',
           tone: 'info'
         });
 
         this.reload();
-
       },
-
       error: (e: HttpErrorResponse) => {
-
         this.err.set(
-          (e.error as ApiErrorResponse)?.message
-          ?? 'Could not create budget.'
+          (e.error as ApiErrorResponse)?.message ??
+          'Could not create budget.'
         );
-
       }
-
     });
-
   }
-
-
-  // ==========================================================
-  // ARCHIVE BUDGET
-  // ==========================================================
 
   archiveBudget(id: string): void {
-
-    this.bsService.archiveBudget(id).subscribe({
-
-      next: () => {
-        this.reload();
-      },
-
-      error: (e: HttpErrorResponse) => {
-
-        this.err.set(
-          (e.error as ApiErrorResponse)?.message
-          ?? 'Could not remove budget.'
-        );
-
-      }
-
+    this.bsService.archiveBudget(id).subscribe(() => {
+      this.reload();
     });
-
   }
 
-
-  // ==========================================================
-  // CREATE SAVINGS GOAL
-  // ==========================================================
-
   addGoal(): void {
-
-    if (this.goalForm.invalid) {
-      return;
-    }
+    if (this.goalForm.invalid) return;
 
     this.err.set(null);
 
     const v = this.goalForm.getRawValue();
 
     this.bsService.createGoal({
-
       title: v.title,
       targetAmount: v.targetAmount,
       targetDate: v.targetDate || null
-
     }).subscribe({
-
       next: () => {
-
         this.goalForm.reset({
-
           title: '',
           targetAmount: 5000,
           targetDate: ''
-
         });
 
         this.toast.show({
-
           title: 'Savings goal planted!',
           tone: 'xp'
-
         });
 
         this.reload();
-
       },
-
       error: (e: HttpErrorResponse) => {
-
         this.err.set(
-          (e.error as ApiErrorResponse)?.message
-          ?? 'Could not create goal.'
+          (e.error as ApiErrorResponse)?.message ??
+          'Could not create goal.'
         );
-
       }
-
     });
-
   }
 
+  togglePause(g: SavingsGoalDto): void {
+    const nextStatus = g.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE';
 
-  // ==========================================================
-  // CUSTOM CONTRIBUTION
-  // ==========================================================
+    this.bsService.updateGoalStatus(g.id, nextStatus).subscribe(() => {
+      this.toast.show({
+        title: `Goal ${nextStatus.toLowerCase()}`,
+        tone: 'info'
+      });
 
-  contribute(
-    goalId: string,
-    input: HTMLInputElement
-  ): void {
+      this.reload();
+    });
+  }
 
+  contribute(goalId: string, input: HTMLInputElement): void {
     const val = Number(input.value);
 
-    if (!val || val <= 0) {
-      return;
-    }
+    if (!val || val <= 0) return;
 
-    this.contributeAmount(
-      goalId,
-      val,
-      () => {
-        input.value = '';
-      }
-    );
-
+    this.contributeAmount(goalId, val, () => {
+      input.value = '';
+    });
   }
-
-
-  // ==========================================================
-  // QUICK CONTRIBUTION CHIPS
-  // ==========================================================
 
   contributeAmount(
     goalId: string,
     amount: number,
     onDone?: () => void
   ): void {
-
     this.err.set(null);
 
-    this.bsService.contribute(
-      goalId,
-      { amount }
-    ).subscribe({
-
+    this.bsService.contribute(goalId, { amount }).subscribe({
       next: (updated) => {
-
-        if (onDone) {
-          onDone();
-        }
+        if (onDone) onDone();
 
         this.toast.show({
-
           title: updated.status === 'COMPLETED'
             ? 'Goal Reached!'
             : `Added ₹${amount} to savings!`,
-
           tone: 'xp'
-
         });
 
         this.reload();
-
       },
-
       error: (e: HttpErrorResponse) => {
-
         this.err.set(
-          (e.error as ApiErrorResponse)?.message
-          ?? 'Contribution rejected.'
+          (e.error as ApiErrorResponse)?.message ??
+          'Contribution rejected.'
         );
-
       }
-
     });
-
   }
-
 }

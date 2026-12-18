@@ -9,6 +9,7 @@ export class BudgetSavingsService {
 
   getBudgets(): Observable<BudgetDto[]> { return this.http.get<BudgetDto[]>('/api/v1/budgets'); }
   createBudget(req: UpsertBudgetRequest): Observable<BudgetDto> { return this.http.post<BudgetDto>('/api/v1/budgets', req); }
+  updateBudget(id: string, req: UpsertBudgetRequest): Observable<BudgetDto> { return this.http.put<BudgetDto>(`/api/v1/budgets/${id}`, req); }
   archiveBudget(id: string): Observable<void> { return this.http.delete<void>(`/api/v1/budgets/${id}`); }
 
   getGoals(): Observable<SavingsGoalDto[]> { return this.http.get<SavingsGoalDto[]>('/api/v1/savings-goals'); }
