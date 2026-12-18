@@ -50,5 +50,5 @@ jobs:
       - name: Install & Build Angular
         working-directory: frontend
         run: |
-          npm ci
+          npm install --no-audit --no-fund
           npx ng build
