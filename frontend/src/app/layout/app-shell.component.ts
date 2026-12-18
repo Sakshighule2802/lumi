@@ -1,11 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/services/auth.service';
+import { LumiRewardToastComponent } from '../shared/components/lumi-reward-toast.component';
 
 @Component({
   selector: 'lumi-app-shell',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, LumiRewardToastComponent],
   template: `
     <div class="shell">
       <aside
@@ -61,6 +62,7 @@ import { AuthService } from '../core/services/auth.service';
 
         <main class="content-container">
           <router-outlet />
+          <lumi-reward-toast />
         </main>
       </div>
     </div>

@@ -12,9 +12,10 @@ export const authGuard: CanActivateFn = () => {
 export const guestGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  return auth.initializeSession().pipe(
-    map((ok) => (!ok ? true : router.createUrlTree([auth.currentUser()?.onboardingCompleted ? '/dashboard' : '/onboarding'])))
-  );
+  if (auth.isAuthenticated()) {
+    return router.createUrlTree([auth.currentUser()?.onboardingCompleted ? '/dashboard' : '/onboarding']);
+  }
+  return true;
 };
 
 export const onboardingRequiredGuard: CanActivateFn = () => {

@@ -1,3 +1,4 @@
+import { environment } from '../environments/environment';
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard, onboardingPageGuard, onboardingRequiredGuard } from './core/guards/auth.guard';
 import { AppShellComponent } from './layout/app-shell.component';
@@ -11,12 +12,14 @@ import { BudgetsSavingsComponent } from './features/budgets-savings/budgets-savi
 import { GrowthGardenComponent } from './features/growth/growth-garden.component';
 import { AdventureWorldComponent } from './features/adventure/adventure-world.component';
 import { CompanionProfileComponent } from './features/companion/companion-profile.component';
+import { DesignSystemPreviewComponent } from './features/dev-preview/design-system-preview.component';
 import { NotFoundComponent } from './features/not-found/not-found.component';
 
 export const routes: Routes = [
   { path: '', component: WelcomeComponent, canActivate: [guestGuard] },
   { path: 'login', component: LoginComponent, canActivate: [guestGuard] },
   { path: 'register', component: RegisterComponent, canActivate: [guestGuard] },
+  ...(environment.enableDesignPreview ? [{ path: 'design-preview', component: DesignSystemPreviewComponent }] : []),
   { path: 'onboarding', component: OnboardingComponent, canActivate: [authGuard, onboardingPageGuard] },
   {
     path: '',
