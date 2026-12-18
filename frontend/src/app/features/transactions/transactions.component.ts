@@ -251,6 +251,7 @@ export class TransactionsComponent implements OnInit {
 
   readonly filterMonth = signal(this.todayIso.slice(0, 7));
   readonly filterType = signal<TransactionType | ''>('');
+  readonly selectedFormType = signal<TransactionType>('EXPENSE');
   readonly filterCategory = signal('');
   readonly page = signal(0);
   readonly totalPages = signal(0);
@@ -407,6 +408,7 @@ export class TransactionsComponent implements OnInit {
 
   cancelEdit(): void {
     this.editingId.set(null);
+    this.selectedFormType.set('EXPENSE');
 
     this.form.reset({
       type: 'EXPENSE',
