@@ -6,6 +6,7 @@ import { LoginComponent } from './features/auth/login.component';
 import { RegisterComponent } from './features/auth/register.component';
 import { OnboardingComponent } from './features/onboarding/onboarding.component';
 import { DashboardHomeComponent } from './features/dashboard/dashboard-home.component';
+import { TransactionsComponent } from './features/transactions/transactions.component';
 import { CompanionProfileComponent } from './features/companion/companion-profile.component';
 import { NotFoundComponent } from './features/not-found/not-found.component';
 
@@ -20,6 +21,7 @@ export const routes: Routes = [
     canActivate: [authGuard, onboardingRequiredGuard],
     children: [
       { path: 'dashboard', component: DashboardHomeComponent },
+      { path: 'transactions', component: TransactionsComponent },
       { path: 'companion', component: CompanionProfileComponent }
     ]
   },

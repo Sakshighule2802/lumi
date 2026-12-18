@@ -1,0 +1,14 @@
+INSERT INTO categories (id, owner_user_id, name, transaction_type, icon_key, active) VALUES
+('11111111-1111-1111-1111-111111111101', NULL, 'Salary', 'INCOME', 'briefcase', TRUE),
+('11111111-1111-1111-1111-111111111102', NULL, 'Freelance & Bonus', 'INCOME', 'sparkles', TRUE),
+('11111111-1111-1111-1111-111111111103', NULL, 'Gifts & Refunds', 'INCOME', 'gift', TRUE),
+('11111111-1111-1111-1111-111111111104', NULL, 'Other Income', 'INCOME', 'plus-circle', TRUE),
+('22222222-2222-2222-2222-222222222201', NULL, 'Food & Dining', 'EXPENSE', 'utensils', TRUE),
+('22222222-2222-2222-2222-222222222202', NULL, 'Groceries', 'EXPENSE', 'shopping-bag', TRUE),
+('22222222-2222-2222-2222-222222222203', NULL, 'Rent & Utilities', 'EXPENSE', 'home', TRUE),
+('22222222-2222-2222-2222-222222222204', NULL, 'Transport & Fuel', 'EXPENSE', 'car', TRUE),
+('22222222-2222-2222-2222-222222222205', NULL, 'Shopping', 'EXPENSE', 'tag', TRUE),
+('22222222-2222-2222-2222-222222222206', NULL, 'Health & Wellness', 'EXPENSE', 'heart', TRUE),
+('22222222-2222-2222-2222-222222222207', NULL, 'Entertainment', 'EXPENSE', 'film', TRUE),
+('22222222-2222-2222-2222-222222222208', NULL, 'Education', 'EXPENSE', 'book', TRUE),
+('22222222-2222-2222-2222-222222222209', NULL, 'Other Expense', 'EXPENSE', 'layers', TRUE);
