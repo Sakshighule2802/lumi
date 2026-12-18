@@ -36,19 +36,23 @@ LUMI is a full-stack personal finance and habit-building web application set ins
 
 | Welcome & Companion Preview | Onboarding Wizard |
 | :---: | :---: |
-| ![Welcome Screen](docs/screenshots/01-welcome.png) | ![Onboarding Screen](docs/screenshots/02-onboarding.png) |
+| ![Welcome Screen](docs/screenshots/welcome.png) | ![Onboarding Screen](docs/screenshots/onboarding.png) |
 
-| Unified Dashboard | Money Garden (`INR ₹` & Category Chart) |
+| Unified Dashboard | Money Garden — Cash Flow & Breakdown |
 | :---: | :---: |
-| ![Dashboard](docs/screenshots/03-dashboard.png) | ![Money Garden](docs/screenshots/04-money-garden.png) |
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Money Garden Overview](docs/screenshots/money-garden1.png) |
 
-| Budgets & Botanical Savings Jars | Growth Garden (Habits & Quests) |
+| Money Garden — Entry & Filtered Ledger | Budgets & Botanical Savings Jars |
 | :---: | :---: |
-| ![Budgets & Savings](docs/screenshots/05-budgets-savings.png) | ![Growth Garden](docs/screenshots/06-growth-garden.png) |
+| ![Money Garden Ledger](docs/screenshots/money-garden2.png) | ![Budgets & Savings](docs/screenshots/budget-savings.png) |
 
-| Adventure World Dressing Room | Companion & Profile Settings |
+| Growth Garden (Habits & Quests) | Adventure World Dressing Room |
 | :---: | :---: |
-| ![Adventure World](docs/screenshots/07-adventure-world.png) | ![Companion & Profile](docs/screenshots/08-companion-profile.png) |
+| ![Growth Garden](docs/screenshots/growth-garden.png) | ![Adventure World](docs/screenshots/adventure-world.png) |
+
+| Companion & Profile Settings |
+| :---: |
+| ![Companion & Profile](docs/screenshots/companion-profile.png) |
 
 ---
 
