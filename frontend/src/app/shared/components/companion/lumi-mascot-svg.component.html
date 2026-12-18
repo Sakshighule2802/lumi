@@ -1,0 +1,187 @@
+<svg viewBox="0 0 280 300" [class]="'mascot-svg mood-' + mood.toLowerCase()" role="img" [attr.aria-label]="ariaLabel">
+  <defs lumi-mascot-defs></defs>
+
+  @if (showHabitat) {
+    <g class="layer-bg">
+      <rect x="0" y="0" width="280" height="300" rx="34" [attr.fill]="equipped.BACKGROUND === 'bg-meadow-glow' ? 'url(#lumiBgMeadow)' : 'url(#lumiBgSky)'" />
+      <circle cx="140" cy="144" r="102" fill="url(#lumiHalo)" />
+      @if (equipped.BACKGROUND === 'bg-meadow-glow') {
+        <path d="M0 232 Q72 204 145 228 T280 218 L280 300 L0 300 Z" fill="#a5e3c6" />
+        <path d="M0 248 Q95 226 190 246 T280 240 L280 300 L0 300 Z" fill="#8ad6b4" />
+        <g transform="translate(38,232)"><circle cx="0" cy="-5" r="4.5" fill="#ffb6c9"/><circle cx="5" cy="0" r="4.5" fill="#ffb6c9"/><circle cx="0" cy="5" r="4.5" fill="#ffb6c9"/><circle cx="-5" cy="0" r="4.5" fill="#ffb6c9"/><circle cx="0" cy="0" r="3" fill="#fff1a8"/></g>
+        <g transform="translate(242,228)"><circle cx="0" cy="-5" r="4.5" fill="#a2d2ff"/><circle cx="5" cy="0" r="4.5" fill="#a2d2ff"/><circle cx="0" cy="5" r="4.5" fill="#a2d2ff"/><circle cx="-5" cy="0" r="4.5" fill="#a2d2ff"/><circle cx="0" cy="0" r="3" fill="#fff1a8"/></g>
+      } @else {
+        <path d="M22 76 Q36 60 54 70 Q68 58 82 72 Q94 74 88 86 L22 86 Z" fill="#ffffff" opacity="0.72" />
+        <path d="M196 64 Q210 50 226 60 Q240 50 250 64 Q258 68 252 78 L194 78 Z" fill="#ffffff" opacity="0.68" />
+        <path d="M0 242 Q140 220 280 242 L280 300 L0 300 Z" fill="#d9e3ff" opacity="0.78" />
+      }
+    </g>
+  }
+
+  <!-- Dynamic Ground Shadow (shrinks during CELEBRATE jump) -->
+  <ellipse class="ground-shadow" cx="140" cy="266" rx="62" ry="11" fill="rgba(54, 62, 138, 0.17)" />
+
+  <!-- CHARACTER RIG (leaps upward in CELEBRATE) -->
+  <g class="character-rig">
+    <!-- Tail -->
+    <g class="anim-tail">
+      @if (species === 'PUPPY') {
+        <path d="M180 222 Q214 198 206 174 Q192 178 176 208 Z" fill="url(#pupEar)" />
+      } @else if (species === 'KITTY') {
+        <path d="M178 230 Q228 218 224 168 Q220 146 204 154" stroke="url(#kitPearl)" stroke-width="13" stroke-linecap="round" fill="none" />
+      } @else if (species === 'TEDDY') {
+        <circle cx="184" cy="230" r="14" fill="url(#tedFur)" />
+      } @else {
+        <circle cx="184" cy="230" r="15" fill="url(#panWhite)" stroke="#d8e1f2" stroke-width="1.5" />
+      }
+    </g>
+
+    <!-- Torso, Hind Legs & Outfit -->
+    <g class="anim-torso">
+      <ellipse cx="98" cy="252" rx="20" ry="15" [attr.fill]="species === 'PANDA' ? 'url(#panCharcoal)' : (species === 'PUPPY' ? 'url(#pupCream)' : (species === 'KITTY' ? 'url(#kitPearl)' : 'url(#tedFur)'))" />
+      <ellipse cx="182" cy="252" rx="20" ry="15" [attr.fill]="species === 'PANDA' ? 'url(#panCharcoal)' : (species === 'PUPPY' ? 'url(#pupCream)' : (species === 'KITTY' ? 'url(#kitPearl)' : 'url(#tedFur)'))" />
+
+      <path d="M98 176 Q90 228 106 254 L174 254 Q190 228 182 176 Z"
+        [attr.fill]="species === 'PUPPY' ? 'url(#pupCaramel)' : (species === 'KITTY' ? 'url(#kitPearl)' : (species === 'TEDDY' ? 'url(#tedFur)' : 'url(#panWhite)'))" />
+
+      @if (species === 'PUPPY') {
+        <path d="M114 178 L140 218 L166 178 Z" fill="url(#pupCream)" />
+      } @else if (species === 'TEDDY') {
+        <ellipse cx="140" cy="218" rx="21" ry="22" fill="url(#tedVanilla)" />
+        <path d="M140 198 L140 238" stroke="#c49568" stroke-width="1.5" stroke-dasharray="3 3" />
+      } @else if (species === 'PANDA') {
+        <path d="M100 176 Q116 192 140 192 Q164 192 180 176 L176 168 L104 168 Z" fill="url(#panCharcoal)" />
+      }
+
+      @if (equipped.OUTFIT) {
+        <path d="M97 182 L124 188 L140 206 L156 188 L183 182 L180 242 Q140 250 100 242 Z" fill="url(#mintVest)" stroke="#ffd059" stroke-width="1.8" />
+        <path d="M140 206 L140 246" stroke="#ffd059" stroke-width="1.6" />
+      }
+
+      <!-- ARTICULATED FRONT ARMS BY POSE -->
+      @if (mood === 'CELEBRATE') {
+        <!-- BOTH ARMS RAISED HIGH IN TRIUMPH -->
+        <path d="M104 186 Q74 152 78 122 Q90 118 112 168 Z" [attr.fill]="species === 'PANDA' ? 'url(#panCharcoal)' : (species === 'PUPPY' ? 'url(#pupCaramel)' : (species === 'KITTY' ? 'url(#kitPearl)' : 'url(#tedFur)'))" />
+        <path d="M176 186 Q206 152 202 122 Q190 118 168 168 Z" [attr.fill]="species === 'PANDA' ? 'url(#panCharcoal)' : (species === 'PUPPY' ? 'url(#pupCaramel)' : (species === 'KITTY' ? 'url(#kitPearl)' : 'url(#tedFur)'))" />
+        <circle cx="83" cy="124" r="9" [attr.fill]="species === 'PANDA' ? '#2c3044' : '#fffdf9'" />
+        <circle cx="197" cy="124" r="9" [attr.fill]="species === 'PANDA' ? '#2c3044' : '#fffdf9'" />
+      } @else if (mood === 'HAPPY') {
+        <!-- ONE PAW RAISED IN FRIENDLY WAVE + LEFT PAW RESTING -->
+        <path d="M104 186 Q70 156 76 128 Q88 124 112 172 Z" class="wave-arm" [attr.fill]="species === 'PANDA' ? 'url(#panCharcoal)' : (species === 'PUPPY' ? 'url(#pupCaramel)' : (species === 'KITTY' ? 'url(#kitPearl)' : 'url(#tedFur)'))" />
+        <circle cx="81" cy="130" r="8.5" [attr.fill]="species === 'PANDA' ? '#2c3044' : '#fffdf9'" />
+        <path d="M176 184 Q186 218 172 252 L156 252 Q154 218 158 186 Z" [attr.fill]="species === 'PANDA' ? 'url(#panCharcoal)' : (species === 'PUPPY' ? 'url(#pupCaramel)' : (species === 'KITTY' ? 'url(#kitPearl)' : 'url(#tedFur)'))" />
+      } @else {
+        <!-- RESTING POSE -->
+        <path d="M104 184 Q94 218 108 252 L124 252 Q126 218 122 186 Z" [attr.fill]="species === 'PANDA' ? 'url(#panCharcoal)' : (species === 'PUPPY' ? 'url(#pupCaramel)' : (species === 'KITTY' ? 'url(#kitPearl)' : 'url(#tedFur)'))" />
+        <path d="M176 184 Q186 218 172 252 L156 252 Q154 218 158 186 Z" [attr.fill]="species === 'PANDA' ? 'url(#panCharcoal)' : (species === 'PUPPY' ? 'url(#pupCaramel)' : (species === 'KITTY' ? 'url(#kitPearl)' : 'url(#tedFur)'))" />
+      }
+    </g>
+
+    <!-- SCULPTED HEAD, EARS & DISTINCT EXPRESSIONS -->
+    <g class="anim-head">
+      @if (species === 'PUPPY') {
+        <path d="M74 88 Q42 110 50 162 Q62 172 78 148 Q86 120 82 90 Z" fill="url(#pupEar)" />
+        <path d="M206 88 Q238 110 230 162 Q218 172 202 148 Q194 120 198 90 Z" fill="url(#pupEar)" />
+      } @else if (species === 'KITTY') {
+        <path d="M68 106 L60 44 Q94 56 112 80 Z" fill="url(#kitPearl)" />
+        <path d="M74 98 L68 56 Q92 66 104 82 Z" fill="url(#kitInnerEar)" />
+        <path d="M212 106 L220 44 Q186 56 168 80 Z" fill="url(#kitPearl)" />
+        <path d="M206 98 L212 56 Q188 66 176 82 Z" fill="url(#kitInnerEar)" />
+      } @else if (species === 'TEDDY') {
+        <circle cx="76" cy="74" r="24" fill="url(#tedFur)" /><circle cx="78" cy="76" r="13" fill="url(#tedVanilla)" />
+        <circle cx="204" cy="74" r="24" fill="url(#tedFur)" /><circle cx="202" cy="76" r="13" fill="url(#tedVanilla)" />
+      } @else {
+        <circle cx="76" cy="74" r="25" fill="url(#panCharcoal)" /><circle cx="204" cy="74" r="25" fill="url(#panCharcoal)" />
+      }
+
+      <path d="M68 124 C66 78, 98 56, 140 56 C182 56, 214 78, 212 124 C210 160, 180 176, 140 176 C100 176, 70 160, 68 124 Z"
+        [attr.fill]="species === 'PUPPY' ? 'url(#pupCream)' : (species === 'KITTY' ? 'url(#kitPearl)' : (species === 'TEDDY' ? 'url(#tedFur)' : 'url(#panWhite)'))" />
+
+      @if (species === 'PUPPY') {
+        <ellipse cx="104" cy="122" rx="23" ry="21" fill="url(#pupCaramel)" opacity="0.7" />
+        <ellipse cx="176" cy="122" rx="23" ry="21" fill="url(#pupCaramel)" opacity="0.7" />
+        <ellipse cx="140" cy="146" rx="23" ry="16" fill="url(#pupCream)" />
+      } @else if (species === 'PANDA') {
+        <ellipse cx="104" cy="124" rx="22" ry="18" transform="rotate(-14 104 124)" fill="url(#panCharcoal)" />
+        <ellipse cx="176" cy="124" rx="22" ry="18" transform="rotate(14 176 124)" fill="url(#panCharcoal)" />
+      } @else if (species === 'TEDDY') {
+        <ellipse cx="140" cy="145" rx="24" ry="17" fill="url(#tedVanilla)" />
+      }
+
+      <!-- Soft Natural Cheek Warmth -->
+      <ellipse cx="86" cy="144" rx="13" ry="8" fill="url(#cheekWarmth)" />
+      <ellipse cx="194" cy="144" rx="13" ry="8" fill="url(#cheekWarmth)" />
+
+      <!-- EYES & EYEBROWS -->
+      @if (mood === 'PETTING') {
+        <path d="M92 124 Q104 112 116 124" stroke="#221612" stroke-width="3.6" stroke-linecap="round" fill="none" />
+        <path d="M164 124 Q176 112 188 124" stroke="#221612" stroke-width="3.6" stroke-linecap="round" fill="none" />
+      } @else if (mood === 'CELEBRATE') {
+        <path d="M90 124 Q104 108 118 124" stroke="#221612" stroke-width="4" stroke-linecap="round" fill="none" />
+        <path d="M162 124 Q176 108 190 124" stroke="#221612" stroke-width="4" stroke-linecap="round" fill="none" />
+        <path d="M92 103 Q104 97 115 104" stroke="#221612" stroke-width="2.6" stroke-linecap="round" fill="none" />
+        <path d="M165 104 Q176 97 188 103" stroke="#221612" stroke-width="2.6" stroke-linecap="round" fill="none" />
+      } @else if (mood === 'SLEEPY') {
+        <path d="M92 124 Q104 132 116 124" stroke="#221612" stroke-width="3.4" stroke-linecap="round" fill="none" />
+        <path d="M164 124 Q176 132 188 124" stroke="#221612" stroke-width="3.4" stroke-linecap="round" fill="none" />
+      } @else {
+        <g class="anim-blink">
+          <circle cx="104" cy="122" [attr.r]="mood === 'SURPRISED' ? 16 : 14.5" fill="url(#eyeIris)" />
+          <circle cx="176" cy="122" [attr.r]="mood === 'SURPRISED' ? 16 : 14.5" fill="url(#eyeIris)" />
+          <circle cx="99" cy="116" r="5" fill="#ffffff" />
+          <circle cx="171" cy="116" r="5" fill="#ffffff" />
+          <circle cx="109" cy="127" r="2.2" fill="#ffffff" opacity="0.9" />
+          <circle cx="181" cy="127" r="2.2" fill="#ffffff" opacity="0.9" />
+        </g>
+        @if (mood === 'HAPPY' || mood === 'SURPRISED') {
+          <path d="M92 102 Q104 96 115 103" stroke="#221612" stroke-width="2.4" stroke-linecap="round" fill="none" />
+          <path d="M165 103 Q176 96 188 102" stroke="#221612" stroke-width="2.4" stroke-linecap="round" fill="none" />
+        }
+      }
+
+      <!-- NOSE & MOUTH -->
+      <ellipse cx="140" cy="138" rx="6" ry="4.2" [attr.fill]="species === 'KITTY' ? '#ff8fb6' : '#261916'" />
+      @if (mood === 'CELEBRATE') {
+        <path d="M128 146 Q140 166 152 146 Z" fill="#e65c78" stroke="#261916" stroke-width="2" />
+      } @else if (mood === 'HAPPY') {
+        <path d="M130 146 Q140 160 150 146 Z" fill="#ff8aa8" stroke="#261916" stroke-width="2" />
+      } @else if (mood === 'SLEEPY' || mood === 'SURPRISED') {
+        <ellipse cx="140" cy="151" rx="5.5" ry="6.5" fill="#e66b85" stroke="#261916" stroke-width="2" />
+      } @else {
+        <path d="M131 146 Q135.5 151 140 145 Q144.5 151 149 146" stroke="#261916" stroke-width="2.4" stroke-linecap="round" fill="none" />
+      }
+
+      <!-- WEARABLE ACCESSORY & HAT -->
+      @if (equipped.ACCESSORY) {
+        <path d="M102 168 Q140 180 178 168 L174 180 Q140 190 106 180 Z" fill="url(#lavScarf)" />
+        <path d="M154 178 L164 212 L148 214 L144 180 Z" fill="#777df5" />
+        <path d="M158 178 Q170 172 174 180 Q166 184 158 178 Z" fill="#52c49b" />
+      }
+      @if (equipped.HAT) {
+        <path d="M112 58 L119 36 L132 49 L140 30 L148 49 L161 36 L168 58 Z" fill="url(#goldCrown)" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" />
+        <circle cx="140" cy="49" r="4" fill="#7f85ff" />
+      }
+    </g>
+  </g>
+
+  <!-- REACTION PARTICLES -->
+  @if (mood === 'PETTING') {
+    <g class="fx-float">
+      <path d="M68 86 C68 80 60 80 60 86 C60 91 68 97 68 97 C68 97 76 91 76 86 C76 80 68 80 68 86 Z" fill="#ff85ad" />
+      <path d="M212 78 C212 73 205 73 205 78 C205 82 212 87 212 87 C212 87 219 82 219 78 C219 73 212 73 212 78 Z" fill="#ff9ebb" />
+    </g>
+  }
+  @if (mood === 'CELEBRATE') {
+    <g class="fx-float">
+      <path d="M52 68 L55 76 L63 79 L55 82 L52 90 L49 82 L41 79 L49 76 Z" fill="#ffd15c" />
+      <path d="M228 64 L231 72 L239 75 L231 78 L228 86 L225 78 L217 75 L225 72 Z" fill="#ffd15c" />
+      <rect x="44" y="132" width="10" height="5" rx="2" transform="rotate(-24 44 132)" fill="#a2d2ff" />
+      <rect x="224" y="128" width="10" height="5" rx="2" transform="rotate(28 224 128)" fill="#b8f2e6" />
+      <rect x="64" y="188" width="9" height="5" rx="2" transform="rotate(18 64 188)" fill="#ffb6c9" />
+      <rect x="208" y="186" width="9" height="5" rx="2" transform="rotate(-22 208 186)" fill="#b5b9ff" />
+    </g>
+  }
+  @if (mood === 'SLEEPY') {
+    <text x="198" y="76" fill="#767d9e" font-weight="800" font-size="16" font-family="Nunito, sans-serif">z Z</text>
+  }
+</svg>

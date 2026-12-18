@@ -1,4 +1,4 @@
-import { environment } from '../environments/environment';
+import { isDevMode } from '@angular/core';
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard, onboardingPageGuard, onboardingRequiredGuard } from './core/guards/auth.guard';
 import { AppShellComponent } from './layout/app-shell.component';
@@ -19,7 +19,7 @@ export const routes: Routes = [
   { path: '', component: WelcomeComponent, canActivate: [guestGuard] },
   { path: 'login', component: LoginComponent, canActivate: [guestGuard] },
   { path: 'register', component: RegisterComponent, canActivate: [guestGuard] },
-  ...(environment.enableDesignPreview ? [{ path: 'design-preview', component: DesignSystemPreviewComponent }] : []),
+  ...(isDevMode() ? [{ path: 'design-preview', component: DesignSystemPreviewComponent }] : []),
   { path: 'onboarding', component: OnboardingComponent, canActivate: [authGuard, onboardingPageGuard] },
   {
     path: '',
