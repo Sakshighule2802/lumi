@@ -1,4 +1,5 @@
 export type UserRole = 'USER' | 'ADMIN';
+export type MascotSpecies = 'PUPPY' | 'KITTY' | 'TEDDY' | 'PANDA';
 
 export interface UserSummary {
   id: string;
@@ -7,6 +8,35 @@ export interface UserSummary {
   role: UserRole;
   timezone: string;
   onboardingCompleted: boolean;
+}
+
+export interface CompanionDto {
+  id: string;
+  species: MascotSpecies;
+  displayName: string;
+}
+
+export interface UserProfileResponse {
+  user: UserSummary;
+  currency: string;
+  companion: CompanionDto | null;
+}
+
+export interface OnboardingRequest {
+  displayName: string;
+  timezone: string;
+  mascotSpecies: MascotSpecies;
+  mascotName: string;
+}
+
+export interface UpdateCompanionRequest {
+  species: MascotSpecies;
+  displayName: string;
+}
+
+export interface UpdateProfileRequest {
+  displayName: string;
+  timezone: string;
 }
 
 export interface AuthResponse {

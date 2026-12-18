@@ -14,7 +14,7 @@ import { AuthService } from '../core/services/auth.service';
         aria-label="Primary Navigation">
 
         <div class="brand">
-          <span class="logo-orb" aria-hidden="true">✦</span>
+          <span class="logo-orb" aria-hidden="true">âœ¦</span>
           <div>
             <strong>LUMI</strong>
             <small>Your Little Universe</small>
@@ -26,15 +26,14 @@ import { AuthService } from '../core/services/auth.service';
             routerLink="/dashboard"
             routerLinkActive="active"
             (click)="mobileMenuOpen.set(false)">
-            Dashboard
-          </a>
+            Companion & Profile</a>
         </nav>
 
         <div class="sidebar-footer">
           @if (authService.currentUser(); as user) {
             <div class="user-pill">
               <div class="user-name">{{ user.displayName }}</div>
-              <div class="user-tz">{{ user.timezone }} • INR (₹)</div>
+              <div class="user-tz">{{ user.timezone }} â€¢ INR (â‚¹)</div>
             </div>
           }
 
@@ -55,7 +54,7 @@ import { AuthService } from '../core/services/auth.service';
             [attr.aria-expanded]="mobileMenuOpen()"
             aria-label="Toggle navigation menu"
             (click)="mobileMenuOpen.set(!mobileMenuOpen())">
-            ☰ Menu
+            â˜° Menu
           </button>
           <span class="topbar-title">LUMI</span>
         </header>

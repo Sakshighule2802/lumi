@@ -130,9 +130,9 @@ export class LoginComponent {
     this.errorMessage.set(null);
 
     this.authService.login(this.form.getRawValue()).subscribe({
-      next: () => {
+      next: (res) => {
         this.submitting.set(false);
-        this.router.navigate(['/dashboard']);
+        this.router.navigate([res.user.onboardingCompleted ? '/dashboard' : '/onboarding']);
       },
       error: (err: HttpErrorResponse) => {
         this.submitting.set(false);
