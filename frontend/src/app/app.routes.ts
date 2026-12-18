@@ -8,6 +8,8 @@ import { OnboardingComponent } from './features/onboarding/onboarding.component'
 import { DashboardHomeComponent } from './features/dashboard/dashboard-home.component';
 import { TransactionsComponent } from './features/transactions/transactions.component';
 import { BudgetsSavingsComponent } from './features/budgets-savings/budgets-savings.component';
+import { GrowthGardenComponent } from './features/growth/growth-garden.component';
+import { AdventureWorldComponent } from './features/adventure/adventure-world.component';
 import { CompanionProfileComponent } from './features/companion/companion-profile.component';
 import { NotFoundComponent } from './features/not-found/not-found.component';
 
@@ -24,6 +26,8 @@ export const routes: Routes = [
       { path: 'dashboard', component: DashboardHomeComponent },
       { path: 'transactions', component: TransactionsComponent },
       { path: 'budgets-savings', component: BudgetsSavingsComponent },
+      { path: 'growth', component: GrowthGardenComponent },
+      { path: 'adventure', component: AdventureWorldComponent },
       { path: 'companion', component: CompanionProfileComponent }
     ]
   },

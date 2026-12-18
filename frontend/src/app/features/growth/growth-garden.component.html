@@ -1,0 +1,81 @@
+<div class="page-head">
+  <h1>Growth Garden</h1>
+  <p>Nurture daily & weekday habits, keep streaks alive, and complete quests for XP & coins.</p>
+</div>
+
+@if (err()) { <div class="lumi-alert-error" role="alert">{{ err() }}</div> }
+
+<div class="two-col">
+  <lumi-glass-card>
+    <h2>Habits & Streaks</h2>
+    <form [formGroup]="habitForm" (ngSubmit)="addHabit()" class="mini-form">
+      <div class="lumi-field"><label for="h-title">Habit Title</label><input id="h-title" type="text" formControlName="title" placeholder="e.g. Read 15 pages" /></div>
+      <div class="lumi-field">
+        <label for="h-sched">Schedule</label>
+        <select id="h-sched" formControlName="scheduleType">
+          <option value="DAILY">Daily</option>
+          <option value="WEEKDAYS">Specific Weekdays (Mon–Fri)</option>
+        </select>
+      </div>
+      <button type="submit" class="lumi-btn lumi-btn-primary">Add Habit</button>
+    </form>
+
+    @if (loading()) { <lumi-loader label="Loading garden..." /> }
+    @else if (habits().length === 0) { <lumi-empty-state icon="🌿" title="No habits planted yet" description="Create your first habit above to start building streaks." /> }
+    @else {
+      <div class="stack">
+        @for (h of habits(); track h.id) {
+          @if (h.active) {
+            <div class="item-card">
+              <div class="row-top">
+                <strong>{{ h.title }}</strong>
+                <span class="streak-pill">🔥 {{ h.currentStreak }}d streak</span>
+              </div>
+              <div class="muted">{{ h.scheduleType }} • {{ h.totalCompletions }} total</div>
+              <div class="actions">
+                <button type="button" class="lumi-btn lumi-btn-primary" [disabled]="h.completedToday" (click)="completeHabit(h.id)">
+                  {{ h.completedToday ? '✓ Completed Today' : 'Complete Today' }}
+                </button>
+                <button type="button" class="lumi-btn lumi-btn-secondary" (click)="archiveHabit(h.id)">Archive</button>
+              </div>
+            </div>
+          }
+        }
+      </div>
+    }
+  </lumi-glass-card>
+
+  <lumi-glass-card>
+    <h2>Quests</h2>
+    <form [formGroup]="questForm" (ngSubmit)="addQuest()" class="mini-form">
+      <div class="lumi-field"><label for="q-title">Personal Quest</label><input id="q-title" type="text" formControlName="title" placeholder="e.g. Clean inbox" /></div>
+      <div class="row-two">
+        <div class="lumi-field"><label for="q-desc">Goal</label><input id="q-desc" type="text" formControlName="description" placeholder="Short description" /></div>
+        <div class="lumi-field">
+          <label for="q-diff">Difficulty</label>
+          <select id="q-diff" formControlName="difficulty">
+            <option value="EASY">Easy (+20 XP, +10 Coins)</option>
+            <option value="MEDIUM">Medium (+45 XP, +25 Coins)</option>
+            <option value="HARD">Hard (+80 XP, +50 Coins)</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="lumi-btn lumi-btn-primary">Create Quest</button>
+    </form>
+
+    <div class="stack">
+      @for (q of quests(); track q.userQuestId) {
+        <div class="item-card" [class.done]="q.status === 'COMPLETED'">
+          <div class="row-top">
+            <strong>{{ q.title }}</strong>
+            <span class="reward-pill">+{{ q.rewardXp }} XP • +{{ q.rewardCoins }} 🪙</span>
+          </div>
+          <div class="muted">{{ q.questType }} • {{ q.description }}</div>
+          <button type="button" class="lumi-btn lumi-btn-primary" [disabled]="q.status === 'COMPLETED' || !q.criteriaMet" (click)="completeQuest(q.userQuestId)">
+            {{ q.status === 'COMPLETED' ? '✓ Claimed' : (q.criteriaMet ? 'Complete & Claim' : 'Criteria In Progress') }}
+          </button>
+        </div>
+      }
+    </div>
+  </lumi-glass-card>
+</div>
