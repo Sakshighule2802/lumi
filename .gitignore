@@ -1,0 +1,39 @@
+﻿# Compiled class file
+*.class
+
+# Log file
+*.log
+
+# Package Files
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Node & Angular
+node_modules/
+dist/
+.angular/
+tmp/
+out-tsc/
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# Local Secrets & Environment Overrides
+.env
+.env.local
+application-local.yml
+application-local.properties
